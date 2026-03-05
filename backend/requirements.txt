@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+redis
+motor
+pydantic
+scikit-learn
+joblib
+numpy
+pandas
+networkx
+httpx
