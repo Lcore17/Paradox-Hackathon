@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: api-security-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - MONGO_URI=mongodb://mongodb:27017/
+      - MONGO_DB_NAME=api_security
+    depends_on:
+      - redis
+      - mongodb
+    networks:
+      - security-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: api-security-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend
+    networks:
+      - security-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: api-security-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - security-network
+
+  mongodb:
+    image: mongo:6
+    container_name: api-security-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - security-network
+
+networks:
+  security-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
